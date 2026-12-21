@@ -1,0 +1,35 @@
+[package]
+name = "blog-rust-demos"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "leetcode_01_two_sum"
+path = "01.两数之和/01.两数之和.rs"
+
+[[bin]]
+name = "leetcode_344_reverse_string"
+path = "344.反转字符串/344.反转字符串.rs"
+
+[[bin]]
+name = "for_loop"
+path = "base_code/for_loop/for_loop.rs"
+
+[[bin]]
+name = "loop_demo"
+path = "base_code/loop/loop.rs"
+
+[[bin]]
+name = "match_demo"
+path = "base_code/match_demo/match_demo.rs"
+
+[[bin]]
+name = "ownership_func"
+path = "base_code/ownership_func/ownership_func.rs"
+
+[[bin]]
+name = "struct_demo"
+path = "base_code/struct_demo/struct_demo.rs"
+
+# 以下文件为不可变借用报错的演示用例，故意排除在默认构建目标之外：
+# path = "base_code/reference/reference.rs"

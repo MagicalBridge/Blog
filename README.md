@@ -63,13 +63,13 @@
 ## The Rust Series 
 1.[Rust入门系列：01、第一个rust程序](https://github.com/MagicalBridge/Blog/issues/58)
 
-2.[Rust入门系列：02、Rust入门系列：Cargo: Rust 的包管理和构建系统](https://github.com/MagicalBridge/Blog/issues/59)
+2.[Rust入门系列：02、Cargo: Rust 的包管理和构建系统](https://github.com/MagicalBridge/Blog/issues/59)
 
 3.[Rust入门系列：03、一个简单的猜数字游戏](https://github.com/MagicalBridge/Blog/issues/60)
 
 4.[Rust入门系列：04、猜数字游戏，引入rand随机数模块](https://github.com/MagicalBridge/Blog/issues/62)
 
-5.[Rust入门系列：05、Rust入门系列：05、常量、变量的可变性和shadowing特性](https://github.com/MagicalBridge/Blog/issues/70)
+5.[Rust入门系列：05、常量、变量的可变性和shadowing特性](https://github.com/MagicalBridge/Blog/issues/70)
 
 6.[Rust入门系列：06、Rust中的数据类型之：标量类型](https://github.com/MagicalBridge/Blog/issues/71)
 
@@ -95,9 +95,9 @@
 
 1.[Anchor框架中的declare_id!宏：深入解析与应用](https://github.com/MagicalBridge/Blog/issues/118)
 
-2.[手把手带你写一个solana程序：计数器合约](URL_ADDRESS.com/MagicalBridge/Blog/issues/119)
+2.[手把手带你写一个solana程序：计数器合约](https://github.com/MagicalBridge/Blog/issues/119)
 
-3.[一文介绍Anchor框架的版本管理工具AVM](URL_ADDRESS.com/MagicalBridge/Blog/issues/122)
+3.[一文介绍Anchor框架的版本管理工具AVM](https://github.com/MagicalBridge/Blog/issues/122)
 
 4.[一文说透，如何在solana上铸造spl-token ](https://github.com/MagicalBridge/Blog/issues/124)
 
@@ -118,7 +118,7 @@
 
 3.[手把手教你从0到1构建Uniswap V2：part3](https://github.com/MagicalBridge/Blog/issues/123)
 
-4.[手把手教你从0到1构建Uniswap V2：part4](https://github.com/MagicalBridge/Blog/issues)
+4.手把手教你从0到1构建Uniswap V2：part4（待补充链接）
 
 
 ## The Next.js Series
@@ -152,35 +152,35 @@
 
 7.[Go语言中的切片](https://github.com/MagicalBridge/Blog/issues/115)
 
-8.[Go语言中的零切片、空切片、和nil切片的区别](https://github.com/MagicalBridge/Blog/issues/)
+8.Go语言中的零切片、空切片、和nil切片的区别（待补充链接）
 
-9.[Go语言中slice的深拷贝和浅拷贝](https://github.com/MagicalBridge/Blog/issues/)
+9.Go语言中slice的深拷贝和浅拷贝（待补充链接）
 
 10.[Go语言中的new和make的区别](https://github.com/MagicalBridge/Blog/issues/109)
 
-11.[Go语言中的方法和函数](https://github.com/MagicalBridge/Blog/issues/)
+11.Go语言中的方法和函数（待补充链接）
 
-12.[Go语言中指针作为函数参数和函数返回值](https://github.com/MagicalBridge/Blog/issues/)
+12.Go语言中指针作为函数参数和函数返回值（待补充链接）
 
 13.[Go语言中的高阶函数](https://github.com/MagicalBridge/Blog/issues/116)
 
-14.[Go语言中defer,深入理解与应用](https://github.com/MagicalBridge/Blog/issues/)
+14.Go语言中defer,深入理解与应用（待补充链接）
 
-15.[Go语言中接口](https://github.com/MagicalBridge/Blog/issues/)
+15.Go语言中接口（待补充链接）
 
-15.[Go语言中Context:掌控并发，优雅退出](https://github.com/MagicalBridge/Blog/issues/)
+16.Go语言中Context:掌控并发，优雅退出（待补充链接）
 
-16.[Go语言中函数参数是空接口的场景](https://github.com/MagicalBridge/Blog/issues/)
+17.Go语言中函数参数是空接口的场景（待补充链接）
 
-17.[一文了解 gopkg.in/yaml.v2 这个库的使用和原理](https://github.com/MagicalBridge/Blog/issues/117)
+18.[一文了解 gopkg.in/yaml.v2 这个库的使用和原理](https://github.com/MagicalBridge/Blog/issues/117)
 
-18.[最好用的Go版本管理工具GVM](https://github.com/MagicalBridge/Blog/issues/)
+19.最好用的Go版本管理工具GVM（待补充链接）
 
-19.[一文了解Go语言中的select](https://github.com/MagicalBridge/Blog/issues/)
+20.一文了解Go语言中的select（待补充链接）
 
-20.[Go语言中三种容器类型的数据结构](https://github.com/MagicalBridge/Blog/issues/)
+21.Go语言中三种容器类型的数据结构（待补充链接）
 
-21.[一文了解gRPC通讯协议是什么](https://github.com/MagicalBridge/Blog/issues/125)
+22.[一文了解gRPC通讯协议是什么](https://github.com/MagicalBridge/Blog/issues/125)
 
 
 
@@ -225,8 +225,8 @@
 |217|[存在重复元素](https://github.com/MagicalBridge/Blog/issues/40)|55.6%|简单|数组、哈希表|
 |229|[求众数II](https://github.com/MagicalBridge/Blog/issues/37)| 53.6% |中等|数组、哈希表|
 |243|[最短单词距离](https://github.com/MagicalBridge/Blog/issues/38)| 66.1% |中等|数组|
-|274|[最短单词距离](https://github.com/MagicalBridge/Blog/issues/39)| 44.2% |中等|数组|
-|287|[寻找重复数](https://github.com/MagicalBridge/Blog/issues/4)| 64.9% |中等|数组、二分法、哈希表|
+|274|[H指数](https://github.com/MagicalBridge/Blog/issues/39)| 44.2% |中等|数组|
+|287|[寻找重复数](https://github.com/MagicalBridge/Blog/issues/45)| 64.9% |中等|数组、二分法、哈希表|
 |415|[字符串相加](https://github.com/MagicalBridge/Blog/issues/31)| 54.8% |简单|字符串|
 
 <!-- ## 通俗写作
@@ -264,8 +264,8 @@
 |[人生是一个不断练习的过程](https://mp.weixin.qq.com/s/Ov7E-arM0eqTMDHt12eUuw)|2023-01-11| -->
 
 
-<!-- ## License -->
-<!-- 所有文章采用[知识共享署名-非商业性使用-相同方式共享 3.0 中国大陆许可协议](http://creativecommons.org/licenses/by-nc-sa/3.0/cn/)进行许可。 -->
+## License
+所有文章采用[知识共享署名-非商业性使用-相同方式共享 3.0 中国大陆许可协议](http://creativecommons.org/licenses/by-nc-sa/3.0/cn/)进行许可。
 
 
 
