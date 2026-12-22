@@ -196,6 +196,10 @@
 
 2.[React Native中的Text组件：全面解析](https://github.com/MagicalBridge/Blog/issues/112)
 
+## The Python Series
+
+1.[一文看懂uv：小白也能轻松理解的Python环境管理](./Python/01.一文看懂uv：小白也能轻松理解的Python环境管理.md)
+
 
 
 
