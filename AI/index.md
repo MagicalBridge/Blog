@@ -4,15 +4,20 @@
 
 ### 专题目录
 
-- `MCP/`：Model Context Protocol（模型上下文协议）相关学习笔记
 - `RAG/`：Retrieval-Augmented Generation（检索增强生成）相关学习笔记
+- `MCP/`：Model Context Protocol（模型上下文协议）相关学习笔记
+- `Agent/`：AI Agent（智能体）相关学习笔记
 
 ### 笔记列表
+
+#### RAG
+
+1. [01.一文看懂RAG：核心原理与工作流程](./RAG/01.一文看懂RAG：核心原理与工作流程.md)
 
 #### MCP
 
 1. [01.MCP学习笔记](./MCP/01.MCP学习笔记.md)
 
-#### RAG
+#### Agent
 
-1. [01.一文看懂RAG：核心原理与工作流程](./RAG/01.一文看懂RAG：核心原理与工作流程.md)
+1. [01.一文看懂Agent：核心原理与工作流程](./Agent/01.一文看懂Agent：核心原理与工作流程.md)
