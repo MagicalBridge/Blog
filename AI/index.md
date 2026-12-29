@@ -5,6 +5,7 @@
 ### 专题目录
 
 - `RAG/`：Retrieval-Augmented Generation（检索增强生成）相关学习笔记
+- `VectorDB/`：向量数据库（Vector Database）相关学习笔记
 - `MCP/`：Model Context Protocol（模型上下文协议）相关学习笔记
 - `Agent/`：AI Agent（智能体）相关学习笔记
 
@@ -13,6 +14,10 @@
 #### RAG
 
 1. [01.一文看懂RAG：核心原理与工作流程](./RAG/01.一文看懂RAG：核心原理与工作流程.md)
+
+#### VectorDB
+
+1. [01.一文看懂向量数据库：核心原理与常见选型](./VectorDB/01.一文看懂向量数据库：核心原理与常见选型.md)
 
 #### MCP
 
