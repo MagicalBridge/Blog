@@ -60,22 +60,26 @@ describe('test ...', function() {
 	...
 });
 ```
+> **现代 React 测试补充说明**：
+> 如今测试 React 组件通常推荐使用 **Vitest / Jest + React Testing Library（RTL）**，直接模拟真实用户操作（点击、输入、断言可见文本），而不是依赖 `sinon.spy(MyComp.prototype, 'componentDidMount')` 这类面向类组件内部实现细节的测试方式。
+
 #### spy
 
-> 正如spy字面意思一样，我们用这种间谍来监视函数的调用情况
+> 正如 spy 字面意思一样，我们用这种“间谍”来监视函数的调用情况
 
-通过对监视的函数进行包装，可以通过它清楚的知道该函数被调用过几次，传入什么参数，返回什么结果，甚至是抛出什么异常情况。
+通过对监视的函数进行包装，可以清楚地知道该函数被调用过几次、传入什么参数、返回什么结果，甚至是抛出什么异常。
 
 ```js
-var spy = sinon.spy(MyComp.prototype, 'componentDidMount');
+// 示例（早期类组件 + Sinon 写法；现代项目中常用 vi.fn() / jest.fn()）
+const spy = sinon.spy(MyComp.prototype, 'componentDidMount');
 
-...
+// ...
 
 expect(spy.callCount).toEqual(1);
 ```
 
 #### stub 
 
-> 有时候会使用 stub 来嵌入或者直接 替换掉一些代码，达到隔离的目的
+> 有时候会使用 stub 来替换掉一些外部依赖或函数实现，达到隔离测试的目的。
 
-一个stub
+例如在测试组件时，把真实的网络请求函数替换为一个返回固定数据的 stub 函数，这样单元测试既快速又稳定，不会受后端接口波动影响。

@@ -1,5 +1,8 @@
 ### 纯组件和几乎纯组件
 
+> **现代 React 补充说明**：
+> 文中演示“提取纯组件”使用了早期的 **`recompose`**（已归档不再维护）和 **`enzyme`**（已不再维护）。在现代 React（18/19）中，建议直接用 **函数组件 + 函数默认参数 / `useEffect` / 自定义 Hook + `React.memo`**，测试则改用 **React Testing Library + Vitest/Jest**；但“将副作用与纯渲染逻辑隔离”的思想依然非常经典。
+
 > 纯组件总是为相同的属性值渲染相同的内容。几乎纯的组件总是为相同的属性值呈现相同的元素，但是会产生副作用。
 
 在函数式编程中，对于给定的相同输入，纯函数总是返回相同的输出，并且不会对外界产生副作用。
@@ -39,14 +42,14 @@ sayOnce("Hello World!"); // => null
 
 `React` 组件也应该考虑设计为纯组件，当 `prop` 的值相同时， 纯组件(注意区分`React.PureComponent`)渲染的内容相同，一起来看例子:
 
-```js
-function Message({text}){
-  return <div className="message">{tetx}</div>
+```jsx
+function Message({ text }) {
+  return <div className="message">{text}</div>;
 }
 
-<Message text="Hello World!>
+<Message text="Hello World!" />
 
-// => <div class="message">Hello World</div>
+// => <div class="message">Hello World!</div>
 ```
 
 当传递给 `Message` 的 `prop` 值相同时，其渲染的元素也相同。
@@ -180,9 +183,9 @@ describe("<Header />", function() {
 为了测试而修改 `globalConfig.siteName = null` 是很不方便的，发生这种情况是因为 <Heading>
 对全局变量有很强的依赖性。
 
-为了解决这个问题，可以将全局变量作为组件的输入，而非注入到组件的作用域中。
+为了解决这个问题，可以将全局变量作为组件的输入，而非直接引用到组件作用域中。
 
-我们来修改一下`<Header>`组件，使其多接受一个`siteNmae` 的`props`， 然后使用 `recompose` 库中的 `defaultProps` 高阶组件来包装组件，`defaultProps` 可以保证在没有传入`props`时，使用默认值。
+我们来修改一下 `<Header>` 组件，使其多接受一个 `siteName` 的 `props`，然后使用 `recompose` 库中的 `defaultProps` 高阶组件来包装组件（现代 React 中直接用函数默认参数 `siteName = globalConfig.siteName` 更简单）。
 
 ```js
 import { defaultProps } from "recompose";
@@ -213,16 +216,16 @@ import assert from "assert";
 import { shallow } from "enzyme";
 import { Header } from "./Header";
 
-descibe("<Header/>", function() {
+describe("<Header/>", function() {
   it("should render the heading", function() {
     const wrapper = shallow(
       <Header siteName="Animals in Zoo">some content</Header>
     );
-    assert(wrapper.contain(<h1>Animals in Zoo</h1>));
+    assert(wrapper.contains(<h1>Animals in Zoo</h1>));
   });
   it("should not render the heading", function() {
     const wrapper = shallow(<Header siteName={null}>Some content</Header>);
-    assert(appWithHeading.find("h1").length === 0);
+    assert(wrapper.find("h1").length === 0);
   });
 });
 ```
@@ -246,7 +249,7 @@ class WeatherFetch extends Component {
   }
 
   componentDidMount() {
-    axios.get("http://weather.com/api").then(function(response) {
+    axios.get("http://weather.com/api").then((response) => {
       const { current } = response.data;
       this.setState({
         temperature: current.temperature,
@@ -261,11 +264,11 @@ class WeatherFetch extends Component {
 
 不幸的是，HTTP 的请求的副作用是无法消除的，`<WeatherFetch>`的职责就是从服务器请求数据。
 
-但是你让`<WeatherFetch>` 为相同的属性值渲染相同的内容，这样就可以将副租用隔离到 prop 的函数属性`fetch()`上。这样的一个组件类型被称之为——几乎纯组件.
+但是你可以让 `<WeatherFetch>` 为相同的属性值渲染相同的内容，并将副作用隔离到 prop 函数 `fetch()` 上。这样的组件被称为“几乎纯组件”。
 
-我们来将非纯组件`<WeatherFetch>`改写成几乎纯组件。 `Redux` 可以很好的帮助我们将副作用的实现细节从组件中提取出来。因此，我们需要设置一些 `Redux` 的结构。
+我们来将非纯组件 `<WeatherFetch>` 改写成几乎纯组件。`Redux` 可以很好地帮助我们将副作用的实现细节从组件中提取出来，因此我们需要先准备一些 `Redux` 结构。
 
-`fetch() action creater` 启动服务器调用：
+`fetch()` action creator 启动服务器调用：
 
 ```js
 export function fetch() {
@@ -334,21 +337,21 @@ export class WeatherFetch extends Component {
 
 function mapStateToProps(state) {
   return {
-    temperature: state.temperate,
+    temperature: state.temperature,
     windSpeed: state.windSpeed
   };
 }
 export default connect(
   mapStateToProps,
   { fetch }
-);
+)(WeatherFetch);
 ```
 
 `connect(mapStateToProps, { fetch })` HOC 包装了 `<WeatherFetch>`.
 
 当组件挂载时，`action creator this.props.fetch()` 被调用，触发服务端请求，当请求完成时， `Redux` 更新应用的 `state`，使得 `<WeatherFetch>` 从 `props` 中接收 `temperature` 和 `windSpeed`。
 
-`this.props.fetch` 是为了隔离产生副作用的非纯代码。因为 `Redux` 的存在，组件内部不再需要使用 `axois` 库，请求 URL 或者是处理 `promise`。此外，新版本的 `<WeatherFetch>`会为相同的`props`值渲染相同的元素。这个组件变成了几乎纯组件。
+`this.props.fetch` 是为了隔离产生副作用的非纯代码。因为 `Redux` 的存在，组件内部不再需要使用 `axios` 库、请求 URL 或者处理 `promise`。此外，新版本的 `<WeatherFetch>` 会为相同的 `props` 值渲染相同的元素，变成了几乎纯组件。
 
 与非纯版本相比，测试几乎纯版本 `<WeatherFetch>` 更加容易：
 
@@ -400,7 +403,7 @@ export function WeatherFetch({ temperature, windSpeed }) {
 
 function mapStateToProps(state) {
   return {
-    temperature: state.temperate,
+    temperature: state.temperature,
     windSpeed: state.windSpeed
   };
 }
@@ -418,11 +421,11 @@ export default compose(
 )(WeatherFetch);
 ```
 
-`lifecycle()` 高阶组件接受一个有生命周期方法的对象。 调用 `this.props.fecth()` 方法的 `componentDidMount()` 由高阶组件处理，将副作用从 `<WeatherFetch>` 中提取出来。
+`lifecycle()` 高阶组件接受一个有生命周期方法的对象。调用 `this.props.fetch()` 方法的 `componentDidMount()` 由高阶组件处理，将副作用从 `<WeatherFetch>` 中提取出来。
 
 现在，`<WeatherFetch>` 是一个纯组件，它不再有副作用，并且当输入的属性值 `temperature` 和 `windSpeed` 相同时，输出总是相同。
 
-虽然纯版本的 `<WeatherFetch>` 在可预测性和捡东西方面很好，但是它需要类似 `compose()`、`lifecycle()` 等高阶组件，因此，通常，是否将几乎纯组件转换成纯组件需要我们去权衡。
+虽然纯版本的 `<WeatherFetch>` 在可预测性和简单性方面很好，但它需要类似 `compose()`、`lifecycle()` 等高阶组件，因此是否将几乎纯组件转换成纯组件需要权衡。
 
 
 

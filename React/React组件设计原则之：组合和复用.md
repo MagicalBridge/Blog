@@ -101,10 +101,10 @@ function Article(){
   )
 }
 
-function Label({children}){
-  return(
-    <div className="label">&lt;{children}&lt;</div>
-  )
+function Label({ children }) {
+  return (
+    <div className="label">&lt;{children}&gt;</div>
+  );
 }
 const app = (
   <Application>
@@ -119,6 +119,7 @@ const app = (
   </Application>
 );
 
+// React 18+ 推荐使用 createRoot(document.getElementById('root')).render(app)
 ReactDOM.render(app, document.getElementById('root')); 
 ```
 应用程序演示了组合如何构建应用程序。这种组织代码即富有表现力，又便于理解。
@@ -155,10 +156,10 @@ const instance1 = (
 )
 
 const instance2 = (
-  <Composed1>
+  <Composed2>
     /* Common code... */
     /* Specific to Composed2 code... */
-  </Composed1>
+  </Composed2>
 )
 ```
 
@@ -190,15 +191,17 @@ const instance2 = (
 在React中，一个组合式的组件通过给子组件传递props的方式，来控制期其子组件。这就带来了灵活性的好处。
 
 例如，有一个组件它需要根据用户的设备显示信息，使用组合可以灵活的实现这个需求：
-```js
-function ByDevice({children:{mobile,other}}){
+```jsx
+function ByDevice({ children: { mobile, other } }) {
   return Utils.isMobile() ? mobile : other;
 }
 
-<ByDevice>({
-  mobile: <div>Mobile detected!</div>,
-  other: <div>Not a mobile device</div>
-})</ByDevice>
+<ByDevice>
+  {{
+    mobile: <div>Mobile detected!</div>,
+    other: <div>Not a mobile device</div>
+  }}
+</ByDevice>
 ```
 <ByDevice> 组合组件，对于移动设备，显示: Mobile detected!; 对于非移动设备，显示 Not a mobile device"。
 
@@ -231,7 +234,7 @@ function ByDevice({children:{mobile,other}}){
 
 只有一个职责的组件是最容易复用的。
 但是，当一个组件错误地具有多个职责时，它的复用会增加大量的开销。你只想复用一个职责实现，但也会得到不必要的职责实现。比如，你只是想要一个香蕉，但是在你得到一个香蕉的同时，不得不被迫接受所有的丛林。
-合理封装的组件。隐藏了内部实现，并且有明确的 props ，使得组件可以使用与多种需要复用的场合。
+合理封装的组件隐藏了内部实现，并且有明确的 `props`，使得组件可以适用于多种需要复用的场合。
 
 ##### 复用第三方库
 

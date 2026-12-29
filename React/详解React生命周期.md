@@ -1,4 +1,7 @@
-## React16.0前面的生命周期
+> **现代 React 补充说明**：
+> 本文梳理的是 React **类组件（Class Component）**的生命周期演进（16.0 → 16.3/16.4）。在现代 React（18/19）中，业务开发通常使用**函数组件 + Hooks**（例如用 `useEffect` 处理副作用与外部系统同步）；类组件生命周期主要用于理解历史代码与极少数场景（如 Error Boundary）。此外，`componentWillMount`、`componentWillReceiveProps`、`componentWillUpdate` 已被标记为 `UNSAFE_*` 过时 API。
+
+## React 16.0 之前的生命周期
 简单来说，react16.0之前的生命周期可以分为四个阶段:
 
 ![](https://p9-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/d06a29b8c47940fbaef96cb0a7a805cf~tplv-k3u1fbpfcp-zoom-1.image)
@@ -12,11 +15,11 @@
 而`constructor()`用来做一些组件的初始化工作，如定义`this.state`的初始内容。
 
 ```js
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 
-class Test extends Comonent {
+class Test extends Component {
   constructor(props) {
-    super(props)
+    super(props);
   }
 }
 ```
@@ -114,32 +117,35 @@ class Child extends Component {
 ```js
 class Child extends Component {
   constructor(props) {
-    super(props)
+    super(props);
     this.state = {
       someThings: 1
-    }
-    // 应该使用这个方法，否则无论state是否有变化都将会引起组件的重新渲染
-    shouldComponentUpdate(nextStates) {
-      // 如果更新后的state和当前的state对比没有变化，阻止重新渲染
-      if(nextStates.someThings === this.state.someThings) {
-        return false
-      }
-    }
-    // 虽然调用了setState，但是state并没有变化
-    handleClick = () => {
-      const preSomeThings = this.state.someThings;
-      this.setState({
-        someThings: preSomeThings
-      })
-    }
+    };
+  }
 
-    render() {
-      return (
-        <div onClick = {this.handleClick}>
-          {this.state.someThings}
-        </div>
-      )
+  // 应该使用这个方法，否则无论 state 是否有变化都将会引起组件的重新渲染
+  shouldComponentUpdate(nextProps, nextState) {
+    // 如果更新后的 state 和当前的 state 对比没有变化，阻止重新渲染
+    if (nextState.someThings === this.state.someThings) {
+      return false;
     }
+    return true;
+  }
+
+  // 虽然调用了 setState，但是 state 并没有变化
+  handleClick = () => {
+    const preSomeThings = this.state.someThings;
+    this.setState({
+      someThings: preSomeThings
+    });
+  };
+
+  render() {
+    return (
+      <div onClick={this.handleClick}>
+        {this.state.someThings}
+      </div>
+    );
   }
 }
 ```
@@ -162,29 +168,29 @@ class Child extends Component {
 
 此方法通过比较`nextProps`，`nextState` 以及当前组件的`this.props`, `this.state` 返回true时当前组件将继续执行更新操作，返回false则当前组件更新停止，借助此特性来减少组件的不必要渲染，优化组件的性能。
 
-这里也可以看出，就算`componentWillReceiveProps()`中执行了`this.setState`,更新了state, 但是在render之前 比如在 `shouldshouldComponentUpdate` 和 `componentWillUpdate` `this.state` 依然指向更新前的`state`，不然`nextState`以及当前组件的`this.state`的对比就一直是true了。
+这里也可以看出，就算 `componentWillReceiveProps()` 中执行了 `this.setState`，更新了 state，但是在 `render` 之前（比如在 `shouldComponentUpdate` 和 `componentWillUpdate` 中），`this.state` 依然指向更新前的 `state`，否则 `nextState` 和 `this.state` 的对比就永远相等了。
 
-如果`shouldComponentUpdate`返回false 那就一定不用 `rerender`(重新渲染)这个组件了，组件的React elements(组件元素)也不用去对比。但是如果 `shouldComponentUpdate` 返回true 会进行组件的React elements（组件元素）的对比，如果相同，则不用rerender这个组件，如果不同，会调用render函数进行rerender。
+如果 `shouldComponentUpdate` 返回 `false`，那就不会再 `render` 这个组件了，子组件也不用重新对比。如果返回 `true`，则会继续执行 `render` 并对比新的 React elements，只把真实发生变化的部分更新到 DOM。
 
-* ** componentWillUpdate**
+* **`componentWillUpdate`**
 
-此方法在调用render方法前执行，在这边可以执行一些组件的更新发生前的工作，一般比较少用
+此方法在调用 `render` 方法前执行，一般比较少用，**已被标记为 `UNSAFE_componentWillUpdate`（不推荐在新代码中使用）**。
 
-* ** render**
+* **`render`**
 
-render方法触发组件的重新渲染
+`render` 方法返回新的元素树，触发组件的渲染/更新。
 
-* **componentDidUpdate(prevProps,preState)**
+* **`componentDidUpdate(prevProps, prevState)`**
 
-此方法在组件更新后被调用，可以操作更新的DOM,prevProps 和  preState 这两个参数指向组件更新前的 props 和 state
+此方法在组件更新后被调用，可以操作更新后的 DOM；`prevProps` 和 `prevState` 这两个参数指向组件更新前的 `props` 和 `state`。
 
 ### 四、组件的卸载阶段
 
-此阶段只有一个生命周期方法： `componentWillUnmount`
+此阶段只有一个生命周期方法：`componentWillUnmount`
 
-* **componentWillUnmount**
+* **`componentWillUnmount`**
 
-此方法在组价被卸载时候调用，可以在这里执行一些清理工作，比如清除组件中使用的定时器，清除`componentDidMount`中手动创建的DOM元素等等，避免内存泄露。
+此方法在组件被卸载时调用，可以在这里执行一些清理工作，比如清除组件中使用的定时器、取消订阅、移除手动绑定的事件监听等，避免内存泄漏。
 
 
 ## React 16.4的生命周期
@@ -257,60 +263,56 @@ class Table extends React.Component {
 再看一个例子，这个例子是一个颜色选择器，这个组件能选择相应的颜色并显示，同时它能根据传入 prop 值显示颜色。
 
 ```js
-Class ColorPicker extends React.Component {
+class ColorPicker extends React.Component {
   state = {
     color: '#000000'
-  }
-  static getDerivedStateFromProps (props, state) {
+  };
+  static getDerivedStateFromProps(props, state) {
     if (props.color !== state.color) {
       return {
         color: props.color
-      }
+      };
     }
-    return null
+    return null;
   }
-  ... // 选择颜色方法
-  render () {
-    .... // 显示颜色和选择颜色操作
+  // ... 选择颜色方法
+  render() {
+    // ... 显示颜色和选择颜色操作
   }
 }
 ```
 
-现在我们可以这个颜色选择器来选择颜色，同时我们能传入一个颜色值并显示。但是这个组件有一个 bug，如果我们传入一个颜色值后，再使用组件内部的选择颜色方法，我们会发现颜色不会变化，一直是传入的颜色值。
+现在我们可以用这个颜色选择器来选择颜色，同时也能传入一个颜色值并显示。但是这个组件有一个 bug：如果我们传入一个颜色值后，再使用组件内部的选择颜色方法，会发现颜色不会变化，一直是传入的颜色值。
 
-这是使用这个生命周期的一个常见 bug。为什么会发生这个 bug 呢？在开头有说到，在 React 16.4^ 的版本中 setState 和 forceUpdate 也会触发这个生命周期，所以内部 state 变化后，又会走 getDerivedStateFromProps 方法，并把 state 值更新为传入的 prop。
+为什么会发生这个 bug 呢？因为在 React 16.4+ 中，`setState` 和 `forceUpdate` 也会触发 `getDerivedStateFromProps`，所以内部 `state` 变化后，又会走 `getDerivedStateFromProps` 并把 `state.color` 重置为传入的 `props.color`。
 
 ```js
-Class ColorPicker extends React.Component {
+class ColorPicker extends React.Component {
   state = {
     color: '#000000',
     prevPropColor: ''
-  }
-  static getDerivedStateFromProps (props, state) {
+  };
+  static getDerivedStateFromProps(props, state) {
     if (props.color !== state.prevPropColor) {
       return {
-        color: props.color
+        color: props.color,
         prevPropColor: props.color
-      }
+      };
     }
-    return null
+    return null;
   }
-  ... // 选择颜色方法
-  render () {
-    .... // 显示颜色和选择颜色操作
+  // ... 选择颜色方法
+  render() {
+    // ... 显示颜色和选择颜色操作
   }
 }
 ```
 
-> 注意 getDerivedStateFromProps 前面要添加static保留字，声明为静态方法，否则会被react忽略掉。
+> 注意：`getDerivedStateFromProps` 前面要添加 `static` 保留字声明为静态方法，否则会被 React 忽略掉；静态方法中的 `this` 指向 `undefined`。
 
-getDerivedStateFromProps 中的this指向为 `undefined`
+### `getSnapshotBeforeUpdate`
 
-静态方法只能被构造函数调用，而不能被实例调用。
-
-getSnapshotBeforeUpdate
-
-getSnapshotBeforeUpdate() 被调用于render之后，可以读取但无法使用DOM的时候。它使您的组件可以在可能更改之前从DOM捕获一些信息（例如滚动位置）。此生命周期返回的任何值都将作为参数传递给componentDidUpdate（）。
+`getSnapshotBeforeUpdate()` 被调用于 `render` 之后、React **尚未将更新提交到 DOM 之前**。它使组件可以在 DOM 发生更改前捕获一些信息（例如滚动位置）。此生命周期返回的任何值都将作为第三个参数传递给 `componentDidUpdate()`。
 
 ```js
 class ScrollingList extends React.Component {

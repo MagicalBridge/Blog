@@ -1,79 +1,70 @@
-## React中的常用的五种组件形式。
+## React 中常用的五种组件形式
 
-目前前端开发的主流技术都已经往组件化的方向发展了，而每一种新的框架的出现，最基础的部分就是组价的编写形式，这就好像学习一门编程语言的时候，总是要从hello world开始一样，而在React中，我们常用的组件编写形式又有哪些呢？ 或者说各种不同的组件又可以分为哪几类呢？
+> **现代 React 补充说明**：
+> 本文写于 React Hooks 普及之前，文中的 `React.createClass`（已在 React 16 移除）、`componentWillMount`（已过时为 `UNSAFE_componentWillMount`）等均属于历史写法。在现代 React（18/19）中，**函数组件 + Hooks（及自定义 Hook）**已经取代了大部分类组件、HOC 和 Render Props 场景；但“展示与逻辑分离”“组合优于继承”的设计思想依然通用。
 
+目前前端开发的主流技术都往组件化方向发展，而在 React 中，常见的组件组织形式又可以分为哪几类呢？
 
 ### 无状态组件
 
-无状态组件 （Stateless Component）是最基础的组件形式，由于没有状态的影响所以就是纯静态展示的作用，一般来说，各种UI库里面也是最开始开发的组件类别，如按钮、标签、输入框等。它的基本组成接口就是属性（props）加上一个渲染函数（render）由于不涉及状态的更新，所以这种组件的复用性最强。
+无状态组件（Stateless Component）是最基础的组件形式，没有内部状态，主要负责根据 `props` 渲染 UI，复用性最强（如按钮、标签等基础组件）。
 
-```js
-const PureComponent = (props) => {
-  <div>
-    // use props
-  </div>
-}
+```jsx
+const MyComponent = (props) => {
+  return (
+    <div>
+      {/* use props */}
+    </div>
+  );
+};
 ```
 
-无状态组件的写法十分简单，比起使用传统的组件定义方式，通常直接使用es6语法中提供的箭头函数来声明这种组件形式，当然，如果碰到稍微复杂的组件，可能会用到生命周期函数，这个时候就需要用到 `class Component` 的写法了。
-
+在早期 React 中，如果需要状态或生命周期，就得把函数组件改成 `class Component`；而在 React 16.8 引入 Hooks 之后，函数组件同样可以拥有状态和副作用，不再局限于“无状态展示”。
 
 ### 有状态组件
-在无状态组件的基础上，如果组件内部包含状态（state） 且状态随着事件或者外部的消息而发生改变的时候，这就构成了有状态组件（Stateful Component）。有状态组件通常会有声明周期（lifecycle） 用以在不同的时刻触发状态的更新，这种形式的组件也是通常在写业务逻辑中最常使用到的,根据不同的业务场景组件的状态数量以及声明周期也不尽相同。
+在组件内部包含状态（`state`），且状态随事件或外部数据发生改变时，这就构成了有状态组件（Stateful Component）。在类组件写法中，它通常会配合生命周期方法（lifecycle）使用：
 
-```js
+```jsx
 class StatefulComponent extends Component {
-
   constructor(props) {
     super(props);
     this.state = {
-      //定义状态
-    }
-  }
-
-  componentWillMount() {
-    //do something
+      // 定义状态
+    };
   }
 
   componentDidMount() {
-    //do something
+    // do something
   }
-  ... //其他生命周期
 
   render() {
     return (
-      //render
+      // render
+      null
     );
   }
 }
 ```
 
 ### 容器组件
-在具体的项目实践中，我们通常的前端数据都是通过 ajax 请求获取的，而且获取的后端数据也需要进一步做处理，为了使组件的职责更加单一，引入了容器组件（Containner Component）的概念。我们将数据获取以及处理的逻辑放在容器组件中，使得组件的耦合性进一步降低。
+在项目实践中，数据通常通过网络请求获取，并且需要进一步处理。为了使组件职责更加单一，社区引入了容器组件（Container Component）的概念：把数据获取与处理逻辑放在容器组件中，展示组件只负责渲染 UI。
 
-```js
-// 使用ES5的写法
-var UserListContainer = React.createClass({
-  getInitialState: function() {
-    return {
-      users: []
-    }
-  },
+```jsx
+// 现代函数组件写法（早期 React 中常见 React.createClass，已在 React 16 移除）
+function UserListContainer() {
+  const [users, setUsers] = React.useState([]);
 
-  componentDidMount: function() {
-    var _this = this;
-    axios.get('/path/to/user-api').then(function(response) {
-      _this.setState({users: response.data});
+  React.useEffect(() => {
+    axios.get('/path/to/user-api').then((response) => {
+      setUsers(response.data);
     });
-  },
+  }, []);
 
-  render: function() {
-    return (<UserList users={this.state.users} />);
-  }
-});
+  return <UserList users={users} />;
+}
 ```
-如上面这个容器组件就是负责获取用户数据，然后以props的形式传递给 UserList组件来渲染，容器组件也不会在页面中渲染出具体的DOM节点。
-因此，它通常就是充当数据源的角色，目前很多常用的框架，也都是采用这种形式，如：React Redux的connect(), Relay的createContainer(), Flux Utils的Container.create()等。
+
+这个容器组件只负责获取用户数据，然后以 `props` 的形式传递给 `UserList` 渲染，降低展示组件的耦合度。早期像 React Redux 的 `connect()`、Relay 的 `createContainer()` 等都是类似思路；如今也常用**自定义 Hook** 来承担相同的职责。
 
 ### 高阶组件
 
@@ -93,51 +84,44 @@ const HigherOrderComponent = (WrappedComponent) => {
 
 一个比较常见的表单校验
 
-```js
-//检验规则，表格组件
+```jsx
+// 检验规则，表单组件（示例简化）
 const FormValidator = (WrappedComponent, validator, trigger) => {
-
-  getTrigger(trigger, validator) {
-    var originTrigger = this.props[trigger];
-    return function(event) {
-      //触发验证机制,更新状态
-      // do something ...
-      originTrigger(event);
+  return class ValidatorWrapper extends Component {
+    getTrigger() {
+      const originTrigger = this.props[trigger];
+      return (event) => {
+        // 触发验证机制，更新状态
+        // do something ...
+        if (originTrigger) originTrigger(event);
+      };
     }
-  }
 
-  var newProps = {
-    ...this.props,
-    [trigger]: this.getTrigger(trigger, validator) //触发时机,重新绑定原有触发机制
+    render() {
+      const newProps = {
+        ...this.props,
+        [trigger]: this.getTrigger() // 重新绑定原有触发机制
+      };
+      return <WrappedComponent {...newProps} />;
+    }
   };
-
-  return <WrappedComponent  {...newProps} />
-}
+};
 ```
 
-值得提一句，同样是给组件增加新功能的方法，相比于使用mixins这种方式高阶组件则更加简洁和职责更加单一。你如果使用过多个mixins的时候，状态污染就十分容易发生，以及你很难从组件的定义上看出隐含在mixins中的逻辑。而高阶组件的处理方式则更加容易维护。
+值得提一句，同样是给组件增加新功能的方法，相比于早期已废弃的 `mixins`，高阶组件更加简洁且职责单一。如果混用多个 `mixins`，状态污染和命名冲突很容易发生，也很难看出逻辑来源。
 
-另一方面，ES7中新的语法Decorator也可以用来实现和上面写法一样的效果。
+早期部分项目也会配合装饰器语法（Decorator）来书写 HOC（注意标准装饰器语法仍需构建工具支持，且只能修饰类）：
 
-```js
+```jsx
 function LogDecorator(msg) {
   return (WrappedComponent) => {
     return class LogHoc extends Component {
       render() {
-        // do something with this component
         console.log(msg);
-        <WrappedComponent {...this.props} />
+        return <WrappedComponent {...this.props} />;
       }
-    }
-  }
-}
-
-@LogDecorator('hello world')
-class HelloComponent extends Component {
-
-  render() {
-    //...
-  }
+    };
+  };
 }
 ```
 

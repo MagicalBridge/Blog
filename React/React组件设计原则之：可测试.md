@@ -1,12 +1,15 @@
 ### 可测试和经过测试
 
-> 经过测试的组件验证了其给定输入的情况下，输出是否符合预期。可测试的组件寓意着，便于测试
+> 经过测试的组件验证了在给定输入的情况下，输出是否符合预期。可测试的组件意味着便于测试。
 
-如何确保组件按照预期工作？你可以不以为然的说：”我通过手动验证其正确性“。
+> **现代 React 测试补充说明**：
+> 本文代码示例使用早期的 `enzyme`（`shallow`、`simulate`）和 `sinon` 演示“封装越好越容易测试”的思想；如今 **Enzyme 已不再维护**，现代 React（18/19）项目推荐改用 **React Testing Library + Vitest / Jest**，围绕用户可见行为编写测试。
 
-如果你计划手动验证每一个组件的更改，那么迟早，你会跳过这个繁琐的环节，进而导致你的组件迟早会出现缺陷。
+如何确保组件按照预期工作？你可以不以为然地说：“我通过手动验证其正确性”。
 
-这就是为什么自动化测试组价验证很重要：进行单元测试。单元测试确保每次进行修改时，组件都能正常工作。
+如果你计划手动验证每一个组件的更改，那么迟早会跳过这个繁琐的环节，进而导致组件出现缺陷。
+
+这就是为什么自动化单元测试很重要：单元测试确保每次进行修改时，组件都能正常工作。
 
 单元测试不仅涉及早期错误检验。另一个重要的方面是能够验证组件架构是否合理。
 
@@ -24,7 +27,7 @@
 
 #### 案例学习：可测试意味着良好的设计
 
-我们来测试一个[封装章节]()的两个版本的 `<Controls>` 组件。
+我们来测试[封装章节](./React组件设计原则之：封装.md)的两个版本的 `<Controls>` 组件。
 
 ```js
 import assert from "assert";
@@ -100,17 +103,17 @@ function Controls({ onIncrease, onDecrease }) {
 
 describe("<Controls />", function() {
   it("should execute callback on buttons click", function() {
-    const increase = sinon.spy();
-    const descrease = sinon.spy();
+    const increase = spy();
+    const decrease = spy();
     const wrapper = shallow(
-      <Controls onIncrease={increase} onDecrease={descrease} />
+      <Controls onIncrease={increase} onDecrease={decrease} />
     );
 
     wrapper.find("button").at(0).simulate("click");
     assert(increase.calledOnce);
     
     wrapper.find("button").at(1).simulate("click");
-    assert(descrease.calledOnce);
+    assert(decrease.calledOnce);
   });
 });
 ```

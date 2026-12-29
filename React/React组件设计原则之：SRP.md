@@ -1,10 +1,10 @@
-我喜欢 react 组件的开发方式，你可以讲一个复杂的用户界面分割为一个个组价，利用组件的可重用和抽象的 dom 操作
+我喜欢 React 组件的开发方式，你可以将一个复杂的用户界面分割为一个个组件，利用组件的可重用性并抽象 DOM 操作。
 
 基于组件的开发是高效的：一个复杂的系统是由专门的、易于管理的组件构建的，然而，只有设计良好的组件才能确保组合和复用的好处。
 
-尽管应用程序复杂，但是为了满足最后期限和意外变化的需求，你必须不断地走在架构正确的细线上，你必须将组件分离专注于单个任务，并经过良好的测试。
+尽管应用程序复杂，但为了满足最后期限和不断变化的需求，你必须将组件拆分到专注于单个任务，并经过良好的测试。
 
-不幸的是，遵循错误的路径总是更加容易，编写具有许多职责的大型组件，紧密耦合组件，忘记单元测试，这些增加技术债务，使得修改现有功能或者创建新的功能变得原来越困难。
+不幸的是，遵循错误的路径总是更加容易：编写具有许多职责的大型组件、紧密耦合组件、忘记单元测试，这些都会增加技术债务，使得修改现有功能或者创建新功能变得越来越困难。
 
 > 编写 react 应用的时候，我经常问自己：
 
@@ -18,7 +18,7 @@
 
 > 当一个组件只有一个改变的原因时，它有一个单一的职责。
 
-编写 react 组件的时候需要考虑的基本的原则是单一职责原则，单一职责原则（Simple responsibility pinciple SRP）要求组件有一个且只有一个变更的原因。
+编写 React 组件时需要考虑的基本原则是单一职责原则（Single Responsibility Principle，SRP），它要求组件有且只有一个变更的原因。
 
 组件的职责可以是呈现列表，或者显示日期选择器，或者发出 HTTP 请求，或者绘制图表或者延迟加载图像等等。你的组件应该只选择一个职责并实现它。当你修改组件实现其职责的方式（例如：更改渲染的列表的数量限制），它有一个更改的原因。
 
@@ -38,9 +38,9 @@
   - 当没有要显示的项目时候，要求显示提示信息为”列表为空“
   - 或仅仅与数组到行组件的映射相关的任何修改
 
-你的组件有很多职责吗？ 如果答案是”是”，则按照每个单独的职责将组件划分为若干块。
+你的组件有很多职责吗？如果答案是“是”，则按照每个单独的职责将组件划分为若干块。
 
-如果你发现 SRP 有点模糊，请阅读[本文]()，在项目早期阶段编写的单元经常更改，直到发布阶段，这些更改通常要求组件在隔离状态下需要修改，这也是 SRP 的目标。
+在项目早期阶段编写的单元经常更改，直到发布阶段，这些更改通常要求组件在隔离状态下修改，这也是 SRP 的目标。
 
 #### 1.1 多重职责陷阱
 
@@ -64,7 +64,7 @@
 
 解决多重职责问题需要将`<ChartAndForm>`分割为两个组价：`<Chart>` 和 `Form`每个组件只有一个职责：绘制图表或者处理表单，组件之间的通信是通过 props 实现。
 
-多重责任问题的最坏情况是所谓额上帝组件（上帝对象的类比） 上帝组价倾向于了解并做所有事情，你可能会看到它名为`<Application>`、`<Manager>`或者`<Page>` 代码超过 500 行。
+多重职责问题的最坏情况是所谓的上帝组件（类似“上帝对象”）：上帝组件倾向于了解并做所有事情，你可能会看到它名为 `<Application>`、`<Manager>` 或者 `<Page>`，代码超过 500 行。
 
 在组合的帮助下，使得其符合 SRP 从而分解上帝组件，组合（composition） 是一种通过将各种组件联合在一起以创建更大组价的方式，组合是 react 的核心）。
 
@@ -92,7 +92,7 @@ class Weather extends Component {
   }
 
   componentDidMount() {
-    axios.get("http://weather.com/api").then(function(response) {
+    axios.get("http://weather.com/api").then((response) => {
       const { current } = response.data;
       this.setState({
         temperature: current.temperature,
@@ -128,7 +128,7 @@ class WeatherFetch extends Component {
   }
 
   componentDidMount() {
-    axios.get("http://weather.com/api").then(function(response) {
+    axios.get("http://weather.com/api").then((response) => {
       const { current } = response.data;
       this.setState({
         temperature: current.temperature,
@@ -193,9 +193,12 @@ function WeatherInfo({ temperature, windSpeed }) {
 
 `<WeatherFetch>`和 `<WeatherInfo>` 有各自的职责，一种组件的变化对另外一种组件的影响很小，这就是单一职责的作用：修改隔离，对系统的其他组件产生很轻微并且可以预测。
 
-#### 1.3 案例研究：HOC 偏好单一责任原则
+#### 1.3 案例研究：HOC 与单一职责原则
 
-按职责使用分块组件的组合并不总是遵循单一职责原则，另一中有效实践是高阶组件（缩写 HOC）
+> **现代 React 补充说明**：
+> 下面使用 **高阶组件（HOC）** 演示如何将持久化逻辑从表单组件中剥离；在现代 React 中，这类非 UI 逻辑复用通常更推荐用 **自定义 Hook**（如 `useLocalStorage`）实现，代码更简洁且没有额外的组件嵌套层级。
+
+按职责拆分组件的组合并不总是唯一的做法，另一种早期常见实践是高阶组件（缩写 HOC）。
 
 > 高阶组件是一个接受一个组件并且返回一个新组件的函数。
 
@@ -243,7 +246,7 @@ const MyNewComponent = withModifiedChildren(MyComponent);
 
 组件 `<PersistentForm>` 由 `input` 输入框和按钮 `save to storage` 组成。更改输入值后，点击 `save to storage` 按钮将其写入到 `localStorage` 中。
 
-`input` 的状态在 `handlechange(event)` 方法中更新。点击按钮，值将保存到本地存储，在 `handleclick()` 中处理：
+`input` 的状态在 `handleChange(event)` 方法中更新。点击按钮，值将保存到本地存储，在 `handleClick()` 中处理：
 
 ```js
 class PersistentForm extends Component {
@@ -276,7 +279,7 @@ class PersistentForm extends Component {
 }
 ```
 
-遗憾的是： `<PersistentForm>`有 2 个职责：管理表单字段；将输入只保存中 `localStorage`。
+遗憾的是：`<PersistentForm>` 有 2 个职责：管理表单字段；将输入值保存到 `localStorage`。
 
 让我们重构一下 `<PersistentForm>` 组件，使其只有一个职责：展示表单字段和附加的事件处理程序。它不应该知道如何直接使用存储：
 
@@ -322,6 +325,7 @@ function withPersistence(storageKey, storage) {
       constructor(props) {
         super(props);
         this.state = { initialValue: storage.getItem(storageKey) };
+        this.saveValue = this.saveValue.bind(this);
       }
 
       render() {

@@ -6,7 +6,7 @@
 
 - 当应用程序组件对其他组件知之甚少，或者一无所知的时候，就会发生松耦合。
 - 当应用程序组件知道彼此的许多详细信息的时候，就会发生紧耦合。
-  松耦是我们设计应用结构和组件之间关系的目标。
+  松耦合是我们设计应用结构和组件之间关系的目标。
 
 > 松耦合应用（封装组件）
 > 图片: 加上去
@@ -18,7 +18,7 @@
 - 在整个应用程序中实现组件的复用，从而 避免重复的代码
 - 独立组件更加容易测试，增加了测试覆盖率
 
-相反，紧耦合的系统会失去上面描述的好处，主要缺点是很难修改高度依赖其他组件的组件，即使是一处修改，也可能导致一些列的依赖组件需要修改。
+相反，紧耦合的系统会失去上面描述的好处，主要缺点是很难修改高度依赖其他组件的组件，即使是一处修改，也可能导致一系列的依赖组件需要修改。
 
 > 紧耦合组件（组件无封装）
 > 图片：加上去
@@ -40,27 +40,27 @@
 细节隐藏是隔离组件的关键，此时,你需要一种组件通信的方法： `props`。`props`是组件的输入。建议`prop`的类型为基本数据
 （例如，`string`,`number`,`boolean`）:
 
-```js
-<Message text="Hello world" modal={false}>
+```jsx
+<Message text="Hello world" modal={false} />
 ```
 
 必要时，使用复杂的数据结构，如对象或者数组：
 
-```js
-<MoviesList item={['Blade Runner','Batman Begins']}>
+```jsx
+<MoviesList item={['Blade Runner', 'Batman Begins']} />
 ```
 
-`prop` 可以是一个事件处理函数和异步函数：
+`prop` 可以是一个事件处理函数或异步函数：
 
-```js
-<input type="text" onChange={handleChange}>
+```jsx
+<input type="text" onChange={handleChange} />
 ```
 
 `prop` 甚至可以是一个组件构造函数，组件可以处理其他组件的实例化：
 
-```js
+```jsx
 function If({ component: Component, condition }) {
-  return condition ? <Comonent /> : null;
+  return condition ? <Component /> : null;
 }
 
 <If condition={false} component={LazyComponent} />;
@@ -78,73 +78,74 @@ function If({ component: Component, condition }) {
 一个简单的应用程序显示一个数字和两个按钮。第一个按钮增加数值，第二个按钮减小数值：
 图片：加上去
 
-```js
-class App extends React.component {
-  constructor(props){
+```jsx
+class App extends React.Component {
+  constructor(props) {
     super(props);
-    this.state = {number:0}
+    this.state = { number: 0 };
   }
 
-  render(){
-    return(
+  render() {
+    return (
       <div className="app">
         <span className="number">{this.state.number}</span>
-        <Controls parent={this}>
+        <Controls parent={this} />
       </div>
-    )
+    );
   }
 }
 ```
 
-```js
+```jsx
 class Controls extends React.Component {
-  render(){
-    return(
+  updateNumber(toAdd) {
+    this.props.parent.setState(prevState => ({
+      number: prevState.number + toAdd
+    }));
+  }
+
+  render() {
+    return (
       <div className="controls">
-        <button onClick={()=> this.updateNumber(+1)}>
+        <button onClick={() => this.updateNumber(+1)}>
           Increase
         </button>
-        <button onClick={()=> this.updateNumber(-1)}>
+        <button onClick={() => this.updateNumber(-1)}>
           Decrease
         </button>
       </div>
-    )
+    );
   }
 }
 
- updateNumber(toAdd){
-  this.props.parents.setState(prevState =>({
-    number: prevState.number+ toAdd
-  }))
- }
-
-ReactDOM.render(<App/>.document.getElementById('root'))
+// React 18+ 推荐使用 createRoot(document.getElementById('root')).render(<App />)
+ReactDOM.render(<App />, document.getElementById('root'));
 ```
 
-`<Controls>` 负责渲染按钮 并为其设置事件处理函数，当用户点击按钮的时候，父组件的状态将会被更新：`number`加 1 或者减 1
+`<Controls>` 负责渲染按钮并为其设置事件处理函数，当用户点击按钮的时候，父组件的状态将会被更新：`number` 加 1 或者减 1。
 
-```js
+```jsx
 // 问题：使用父组件的内部结构
 class Controls extends React.Component {
-  render(){
-    return(
+  updateNumber(toAdd) {
+    this.props.parent.setState(prevState => ({
+      number: prevState.number + toAdd
+    }));
+  }
+
+  render() {
+    return (
       <div className="controls">
-        <button onClick={()=> this.updateNumber(+1)}>
+        <button onClick={() => this.updateNumber(+1)}>
           Increase
         </button>
-        <button onClick={()=> this.updateNumber(-1)}>
+        <button onClick={() => this.updateNumber(-1)}>
           Decrease
         </button>
       </div>
-    )
+    );
   }
 }
-
- updateNumber(toAdd){
-  this.props.parents.setState(prevState =>({
-    number: prevState.number+ toAdd
-  }))
- }
 ```
 
 当前的实现有什么问题？
@@ -207,7 +208,7 @@ function Controls({ onIncrease, onDecrease }) {
 ```
 
 `<App>` 组件的封装已经恢复，状态由其本身管理，也应该如此。
-此外，`<Controls>` 不在依赖 `<App>` 的实现细节，`onIncrease` 和 `onDecrease` 在按钮被点击的时候调用，`<Controls>` 不知道(也不应该知道)这些回调的内部实现。
+此外，`<Controls>` 不再依赖 `<App>` 的实现细节，`onIncrease` 和 `onDecrease` 在按钮被点击的时候调用，`<Controls>` 不知道(也不应该知道)这些回调的内部实现。
 `<Controls>` 组件的可重用性和可测试性显著增加。
 `<Controls>` 的复用变得很容易，因为它除了需要回调，没有其它依赖。测试也变得简单，只需验证单击按钮时，回调是否执行。
 

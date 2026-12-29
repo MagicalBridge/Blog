@@ -1,6 +1,9 @@
+> **现代 React 补充说明**：
+> 自 **React 17** 引入新的 **JSX 转换（Automatic JSX Runtime）** 后，JSX 会自动编译为 `react/jsx-runtime` 中的 `jsx()`，不再需要在每个文件顶部手动 `import React from 'react'`。此外，在 React 16+ 的 Fiber 架构下，虚拟 DOM 节点在运行期会被进一步维护为 Fiber 树以支持增量/并发渲染。
+
 ## 导读：
 
-react的虚拟dom 和diff算法是react 非常核心的特性，这部分的源码也非常的复杂，理解这部分的知识原理对于更加深入的掌握react是非常必要的。
+React 的虚拟 DOM 和 Diff 算法是 React 非常核心的特性，理解这部分的原理对于深入掌握 React 很有帮助。
 
 ## 开发中遇到的问题：
 * 为何必须引用react
@@ -31,11 +34,11 @@ react的虚拟dom 和diff算法是react 非常核心的特性，这部分的源�
   </ul>
 </div>
 ```
-在react可能存储这样的JS代码
+在 React 中可能存储类似这样的 JS 对象：
 ```js
-const VitrualDom = {
+const virtualDom = {
   type: 'div',
-  props: { class: 'title' },
+  props: { className: 'title' },
   children: [
     {
       type: 'span',
@@ -49,7 +52,7 @@ const VitrualDom = {
       ]
     }
   ]
-}
+};
 ```
 当我们需要创建或者更新元素的时候，react首先会将这个virtualdom对象进行创建和更改，然后再将virtualdom对象渲染成真实的dom；
 
@@ -63,7 +66,7 @@ react为何采用virtualdom这种方案呢？
 
 使用JavaScript，我们在编写应用的时候关注点在如何更新dom。
 
-使用react，你只需要告诉react你想要试图处于什么状态，react则通过virtualdom来确保dom与这个状态相匹配。你不必自己去完成属性操作、事件处理，dom更新，react 会替你完成这一切。
+使用 React，你只需要告诉 React 你想要**视图**处于什么状态，React 则通过虚拟 DOM 来确保真实 DOM 与这个状态相匹配。你不必自己去完成属性操作、事件处理，dom更新，react 会替你完成这一切。
 
 这让我们更加关注我们的业务逻辑而非dom操作，这一点可以大大提高我们的开发效率。
 
@@ -148,12 +151,12 @@ function Story(props) {
   return <SpecificStory story={props.story} />;
 }
 ```
-所以，使用JSX你需要安装Babel插件babel-plugin-transform-react-jsx
-```js
+所以，在早期（React 17 之前）使用经典 JSX 转换时需要安装 Babel 插件并配置 `React.createElement`；而在 React 17+ 中默认推荐使用**自动 JSX 转换（`runtime: "automatic"`）**：
+```json
 {
   "plugins": [
-    ["transform-react-jsx", {
-      "pragma": "React.createElement"
+    ["@babel/plugin-transform-react-jsx", {
+      "runtime": "automatic"
     }]
   ]
 }
@@ -202,15 +205,17 @@ if(config !== null){
   if(hasValidRef(config)){
     ref = config.ref
   }
-  if(hasValidRef(config)){
-    key = ''+config.key;
+  if (hasValidKey(config)) {
+    key = '' + config.key;
   }
   self = config.__self === undefined ? null: config.__self;
   source = config.__source === undefined ? null : config.__source
 
   for(propName in config){
-    if(hasOwnProperty.call(config,propsName)&&
-      !RESERVED_PROPS.hasOwnPrpPerty(propName)){
+    if (
+      hasOwnProperty.call(config, propName) &&
+      !RESERVED_PROPS.hasOwnProperty(propName)
+    ) {
         props[propsName] = config[propName]
     }
   }
